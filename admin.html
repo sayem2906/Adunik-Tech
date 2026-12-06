@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>:root{color-scheme:dark}body{background:#0a0a0b;color:#f4f4f5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}</style></head>
+<body><div class="max-w-[720px] mx-auto p-5 sm:p-8">
+<div class="flex items-center justify-between mb-6"><h1 class="text-2xl font-semibold">Site admin</h1><a href="index.html" class="text-[13px] text-neutral-400 hover:text-white">View site</a></div>
+
+<section id="login" class="border border-white/10 rounded-2xl p-5 bg-neutral-900">
+ <p class="text-[13px] text-neutral-400 mb-4">Connect to your GitHub repository. Your token stays in this browser only and is sent only to api.github.com.</p>
+ <div class="grid gap-3">
+  <label class="text-[12px] text-neutral-400">GitHub username<input id="o" class="mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2 text-[13px] text-white"></label>
+  <label class="text-[12px] text-neutral-400">Repository name<input id="r" class="mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2 text-[13px] text-white" placeholder="adhunik-tech"></label>
+  <label class="text-[12px] text-neutral-400">Branch<input id="b" value="main" class="mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2 text-[13px] text-white"></label>
+  <label class="text-[12px] text-neutral-400">Personal access token<input id="t" type="password" class="mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2 text-[13px] text-white" placeholder="github_pat_..."></label>
+ </div>
+ <button id="go" class="mt-4 bg-[#F26522] hover:bg-[#e05a1a] text-white text-[13px] font-medium rounded-full px-5 py-2">Connect</button>
+ <p id="lm" class="text-[12px] text-neutral-400 mt-3 min-h-[16px]"></p>
+ <details class="mt-4 text-[12px] text-neutral-400"><summary class="cursor-pointer text-neutral-200">How to create a token</summary>
+  <ol class="list-decimal ml-5 mt-2 space-y-1"><li>GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.</li><li>Repository access: Only select repositories, then choose this repo.</li><li>Permissions: Repository permissions, Contents: Read and write.</li><li>Generate, copy the token and paste it above.</li></ol></details>
+</section>
+
+<section id="ed" class="hidden">
+ <div class="flex items-center justify-between mb-4"><p class="text-[13px] text-neutral-400">Connected: <span id="who"></span></p><button id="out" class="text-[12px] text-neutral-400 hover:text-white">Sign out</button></div>
+ <div id="fields" class="grid gap-3"></div>
+ <div id="proj" class="mt-6"></div>
+ <button id="save" class="mt-5 bg-[#F26522] hover:bg-[#e05a1a] text-white text-[13px] font-medium rounded-full px-6 py-2.5">Save to GitHub</button>
+ <p id="sm" class="text-[12px] text-neutral-400 mt-3 min-h-[16px]"></p>
+</section>
+</div>
+<script>
+(function(){
+var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',projects:[
+{t:'Narrativ',d:'Winner of Site of the Month 2026 - an interactive 3D showcase driving record engagement',img:''},
+{t:'Luminar',d:'Transforming a dated platform into a conversion-focused brand experience',img:''},
+{t:'Vertex',d:'A fintech dashboard redesign that cut customer onboarding time in half',img:''},
+{t:'Orbit',d:'A launch site and brand system that reached 10,000 sign-ups in its first week',img:''}]};
+var FIELDS=[['brand','Brand name'],['avail','Availability text'],['headline','Hero headline','area'],['about','About heading','area'],['para','About paragraph','area']];
+var PAL=[['bg-indigo-500/50','bg-[#F26522]/60','#1a1d2e'],['bg-neutral-400/40','bg-[#F26522]/55','#2a2a2d'],['bg-emerald-500/40','bg-[#F26522]/50','#14201c'],['bg-fuchsia-500/40','bg-[#F26522]/55','#1f1424']];
+var LB='<div class="absolute bottom-4 left-4 h-9 w-9 group-hover:w-[148px] transition-all duration-300 ease-in-out bg-white text-neutral-900 rounded-full flex items-center justify-center group-hover:justify-between overflow-hidden group-hover:pl-4 group-hover:pr-[11px]"><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 w-0 group-hover:w-auto">Learn more</span><svg class="shrink-0 -rotate-45 group-hover:rotate-0 transition-transform duration-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>';
+var DB='<div class="absolute bottom-4 left-4 h-9 w-9 group-hover:w-[168px] transition-all duration-300 ease-in-out bg-neutral-900 text-white rounded-full flex items-center justify-center group-hover:justify-between overflow-hidden group-hover:pl-4 group-hover:pr-[11px]"><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 w-0 group-hover:w-auto">View case study</span><svg class="shrink-0 -rotate-45 group-hover:rotate-0 transition-transform duration-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>';
+
+var IC='mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2 text-[13px] text-white';
+function $(i){return document.getElementById(i)}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var S={};try{S=JSON.parse(localStorage.getItem('adm')||'{}')}catch(e){}
+var C=JSON.parse(JSON.stringify(DEF)),P=[],sha=null;
+function u8(s){return btoa(unescape(encodeURIComponent(s)))}
+function gh(path,opt){opt=opt||{};var put=opt.method==='PUT';
+ var url='https://api.github.com/repos/'+S.owner+'/'+S.repo+'/contents/'+path+(put?'':'?ref='+encodeURIComponent(S.branch));
+ return fetch(url,{method:opt.method||'GET',headers:{Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:opt.body})}
+function build(){FIELDS.forEach(function(f){var w=mk('label','block text-[12px] text-neutral-400',f[1]);var i=document.createElement(f[2]?'textarea':'input');if(f[2])i.rows=2;i.id='f_'+f[0];i.className=IC;w.appendChild(i);$('fields').appendChild(w)})}
+function fill(){FIELDS.forEach(function(f){$('f_'+f[0]).value=C[f[0]]});P=JSON.parse(JSON.stringify(C.projects||[]));editor()}
+async function upload(file,p,inp){
+ if(file.size>4*1024*1024){$('sm').textContent='Image too large (max 4 MB).';return}
+ $('sm').textContent='Uploading image...';
+ var b64=await new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(file)});
+ var name='images/'+Date.now()+'-'+file.name.toLowerCase().replace(/[^a-z0-9.]+/g,'-');
+ var r=await gh(name,{method:'PUT',body:JSON.stringify({message:'Upload '+name,content:b64,branch:S.branch})});
+ if(r.ok){p.img=name;inp.value=name;$('sm').textContent='Image uploaded. Now click Save to GitHub.'}else{$('sm').textContent='Image upload failed ('+r.status+').'}}
+function editor(){
+ var box=$('proj');box.textContent='';box.appendChild(mk('h2','text-[15px] font-semibold mb-3','Projects'));
+ P.forEach(function(p,i){
+  var w=mk('div','border border-white/10 rounded-xl p-4 mb-3 grid gap-2 bg-neutral-900');
+  var t=mk('input',IC.replace('mt-1 ',''));t.value=p.t;t.placeholder='Title';t.oninput=function(){p.t=t.value};
+  var d=mk('textarea',IC.replace('mt-1 ',''));d.rows=2;d.value=p.d;d.placeholder='Description';d.oninput=function(){p.d=d.value};
+  var m=mk('input',IC.replace('mt-1 ',''));m.value=p.img||'';m.placeholder='Image path (optional)';m.oninput=function(){p.img=m.value};
+  var f=mk('input','text-[12px] text-neutral-400');f.type='file';f.accept='image/*';f.onchange=function(){if(f.files[0])upload(f.files[0],p,m)};
+  var row=mk('div','flex gap-4 items-center');
+  var up=mk('button','text-[12px] text-neutral-300','Move up');up.onclick=function(){if(i>0){P.splice(i-1,0,P.splice(i,1)[0]);editor()}};
+  var rm=mk('button','text-[12px] text-red-400','Remove');rm.onclick=function(){P.splice(i,1);editor()};
+  row.appendChild(up);row.appendChild(rm);
+  w.appendChild(t);w.appendChild(d);w.appendChild(m);w.appendChild(f);w.appendChild(row);box.appendChild(w)});
+ var ad=mk('button','border border-white/20 text-[13px] rounded-full px-4 py-2','+ Add project');ad.onclick=function(){P.push({t:'New project',d:'Short description',img:''});editor()};box.appendChild(ad)}
+function vals(){var o={};FIELDS.forEach(function(f){o[f[0]]=$('f_'+f[0]).value.trim()||DEF[f[0]]});o.projects=P.filter(function(p){return (p.t||'').trim()}).map(function(p){return {t:p.t.trim(),d:(p.d||'').trim(),img:(p.img||'').trim()}});return o}
+async function connect(){
+ S={owner:$('o').value.trim(),repo:$('r').value.trim(),branch:$('b').value.trim()||'main',token:$('t').value.trim()};
+ if(!S.owner||!S.repo||!S.token){$('lm').textContent='Fill in all fields.';return}
+ $('lm').textContent='Connecting...';
+ try{
+  var r=await gh('content.json');
+  if(r.status===404){sha=null;C=JSON.parse(JSON.stringify(DEF))}
+  else if(r.ok){var j=await r.json();sha=j.sha;C=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))))}
+  else{$('lm').textContent=r.status===401?'Token is invalid or expired.':r.status===403?'Token has no access to this repo.':'GitHub error '+r.status+'.';return}
+  try{localStorage.setItem('adm',JSON.stringify(S))}catch(e){}
+  $('login').classList.add('hidden');$('ed').classList.remove('hidden');$('who').textContent=S.owner+'/'+S.repo;fill();
+ }catch(e){$('lm').textContent='Network error. Check your connection.'}}
+async function save(){
+ $('sm').textContent='Saving...';
+ var body={message:'Update site content',content:u8(JSON.stringify(vals(),null,2)),branch:S.branch};if(sha)body.sha=sha;
+ try{var r=await gh('content.json',{method:'PUT',body:JSON.stringify(body)});
+  if(r.ok){var j=await r.json();sha=j.content.sha;$('sm').textContent='Saved to GitHub. The live site updates in about a minute.'}
+  else if(r.status===409||r.status===422){$('sm').textContent='Out of date. Sign out, reconnect and try again.'}
+  else{$('sm').textContent='Save failed ('+r.status+'). Check the token has Contents: Read and write.'}
+ }catch(e){$('sm').textContent='Network error.'}}
+$('o').value=S.owner||'';$('r').value=S.repo||'';$('b').value=S.branch||'main';$('t').value=S.token||'';
+build();
+$('go').onclick=connect;$('save').onclick=save;
+$('out').onclick=function(){try{localStorage.removeItem('adm')}catch(e){}location.reload()};
+})();
+</script></body></html>
