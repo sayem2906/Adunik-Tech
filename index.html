@@ -151,12 +151,12 @@ body{background:var(--bg);color:#f4f4f5;font-family:system-ui,-apple-system,"Seg
 
 <script>
 (function(){
-var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',projects:[
+var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',services:'Brand identity, Website design, Web app development, UI/UX design, Digital marketing, Other',formKey:'',projects:[
 {t:'Narrativ',d:'Winner of Site of the Month 2026 - an interactive 3D showcase driving record engagement',img:''},
 {t:'Luminar',d:'Transforming a dated platform into a conversion-focused brand experience',img:''},
 {t:'Vertex',d:'A fintech dashboard redesign that cut customer onboarding time in half',img:''},
 {t:'Orbit',d:'A launch site and brand system that reached 10,000 sign-ups in its first week',img:''}]};
-var FIELDS=[['brand','Brand name'],['avail','Availability text'],['headline','Hero headline','area'],['about','About heading','area'],['para','About paragraph','area']];
+var FIELDS=[['brand','Brand name'],['avail','Availability text'],['headline','Hero headline','area'],['about','About heading','area'],['para','About paragraph','area'],['services','Service types (comma separated)','area'],['formKey','Web3Forms access key']];
 var PAL=[['bg-indigo-500/50','bg-[#F26522]/60','#1a1d2e'],['bg-neutral-400/40','bg-[#F26522]/55','#2a2a2d'],['bg-emerald-500/40','bg-[#F26522]/50','#14201c'],['bg-fuchsia-500/40','bg-[#F26522]/55','#1f1424']];
 var LB='<div class="absolute bottom-4 left-4 h-9 w-9 group-hover:w-[148px] transition-all duration-300 ease-in-out bg-white text-neutral-900 rounded-full flex items-center justify-center group-hover:justify-between overflow-hidden group-hover:pl-4 group-hover:pr-[11px]"><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 w-0 group-hover:w-auto">Learn more</span><svg class="shrink-0 -rotate-45 group-hover:rotate-0 transition-transform duration-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>';
 var DB='<div class="absolute bottom-4 left-4 h-9 w-9 group-hover:w-[168px] transition-all duration-300 ease-in-out bg-neutral-900 text-white rounded-full flex items-center justify-center group-hover:justify-between overflow-hidden group-hover:pl-4 group-hover:pr-[11px]"><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 w-0 group-hover:w-auto">View case study</span><svg class="shrink-0 -rotate-45 group-hover:rotate-0 transition-transform duration-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>';
@@ -170,7 +170,7 @@ function card(p,i){
  b.insertAdjacentHTML('beforeend',dark?DB:LB);
  a.appendChild(b);a.appendChild(mk('p','text-[13px] sm:text-[14px] text-neutral-400 mt-4 leading-relaxed',p.d));a.appendChild(mk('h3','text-[14px] sm:text-[15px] font-semibold text-white mt-1',p.t));return a}
 
-var C=JSON.parse(JSON.stringify(DEF)),grid=document.getElementById('projGrid');
+var C=JSON.parse(JSON.stringify(DEF)),grid=document.getElementById('projGrid');window.SITE=C;
 function render(){
  document.querySelectorAll('[data-k="brand"]').forEach(function(e){e.textContent=C.brand});
  document.title=C.brand;
@@ -181,6 +181,78 @@ function render(){
 }
 render();
 fetch('content.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){C=Object.assign(C,d);if(!Array.isArray(C.projects))C.projects=DEF.projects;render()}}).catch(function(){});
+})();
+</script>
+<div id="pfModal" class="hidden fixed inset-0 z-[80] items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div id="pfBack" class="absolute inset-0 bg-black/70"></div>
+  <div class="relative w-full sm:max-w-[520px] max-h-[92vh] overflow-y-auto bg-neutral-900 border border-white/10 rounded-t-2xl sm:rounded-2xl p-5 sm:p-7 shadow-2xl" style="padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))">
+    <div class="flex items-start justify-between mb-5">
+      <div><h2 id="pfTitle" class="text-[22px] font-medium tracking-[-0.02em]">Start a project</h2><p class="text-[13px] text-neutral-400 mt-1">Tell us a bit about you and pick a time for a call.</p></div>
+      <button id="pfClose" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="pfDone" class="hidden text-center py-8">
+      <div class="w-12 h-12 rounded-full bg-[#F26522] mx-auto grid place-items-center mb-4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div>
+      <p class="text-[18px] font-medium">Request received</p>
+      <p class="text-[13px] text-neutral-400 mt-2">Thanks! We will confirm your call shortly.</p>
+      <button id="pfOk" type="button" class="mt-6 bg-white text-neutral-900 text-[13px] font-medium rounded-full px-6 py-2">Close</button>
+    </div>
+    <form id="pfForm" class="grid gap-4" novalidate>
+      <input type="checkbox" name="botcheck" id="pfBot" class="hidden" tabindex="-1" autocomplete="off">
+      <label class="text-[12px] text-neutral-400">Company name<input id="pfCompany" autocomplete="organization" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white" placeholder="Your company"></label>
+      <label class="text-[12px] text-neutral-400">Email or WhatsApp number<input id="pfContact" autocomplete="off" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white" placeholder="you@company.com or +8801XXXXXXXXX"></label>
+      <label class="text-[12px] text-neutral-400">Country<select id="pfCountry" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white"><option value="">Select country</option></select></label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="text-[12px] text-neutral-400">Date<input id="pfDate" type="date" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white"></label>
+        <label class="text-[12px] text-neutral-400">Time<select id="pfTime" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white"><option value="">Select time</option></select></label>
+      </div>
+      <p class="text-[11px] text-neutral-500 -mt-2">Time is in your local timezone: <span id="pfTz"></span></p>
+      <label class="text-[12px] text-neutral-400">Service type<select id="pfService" class="pf mt-1 w-full bg-neutral-800 border border-white/10 rounded-lg px-3 py-2.5 text-[14px] text-white"><option value="">Select service</option></select></label>
+      <p id="pfMsg" class="text-[12px] min-h-[16px] text-neutral-400" role="status"></p>
+      <button id="pfSend" type="submit" class="bg-[#F26522] hover:bg-[#e05a1a] disabled:opacity-60 transition-colors text-white text-[14px] font-medium rounded-full py-3">Request a call</button>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var modal=$('pfModal'),form=$('pfForm'),msg=$('pfMsg'),last=null;
+var codes='AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR VG BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU KP MK MP NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK BL SH KN LC MF PM VC SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN WF EH YE ZM ZW'.split(' ');
+var names=[];try{var dn=new Intl.DisplayNames(['en'],{type:'region'});names=codes.map(function(c){return dn.of(c)||c})}catch(e){names=codes}
+names.filter(function(n,i){return names.indexOf(n)===i}).sort(function(a,b){return a.localeCompare(b)}).forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;$('pfCountry').appendChild(o)});
+for(var h=9;h<21;h++){[0,30].forEach(function(m){var hh=('0'+h).slice(-2),mm=('0'+m).slice(-2),h12=h%12||12,lab=('0'+h12).slice(-2)+':'+mm+' '+(h<12?'AM':'PM');var o=document.createElement('option');o.value=hh+':'+mm;o.textContent=lab;$('pfTime').appendChild(o)})}
+var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+$('pfTz').textContent=tz||'your device time';
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function services(){var s=(window.SITE&&window.SITE.services)||'';var a=String(s).split(',').map(function(x){return x.trim()}).filter(Boolean);var sel=$('pfService');sel.length=1;a.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)})}
+function show(on){modal.classList.toggle('hidden',!on);modal.classList.toggle('flex',on);document.body.style.overflow=on?'hidden':''}
+function openForm(e){if(e)e.preventDefault();if(window.open===true&&typeof toggleMenu==='function')toggleMenu();last=document.activeElement;services();$('pfDate').min=today();$('pfDone').classList.add('hidden');form.classList.remove('hidden');msg.textContent='';show(true);setTimeout(function(){$('pfCompany').focus()},50)}
+function closeForm(){show(false);if(last&&last.focus)last.focus()}
+document.querySelectorAll('a').forEach(function(a){var t=a.textContent.replace(/\s+/g,' ');if(t.indexOf('Start a project')>-1||t.indexOf('Book a strategy call')>-1)a.addEventListener('click',openForm)});
+$('pfClose').onclick=closeForm;$('pfBack').onclick=closeForm;$('pfOk').onclick=closeForm;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.classList.contains('hidden'))closeForm()});
+function err(t,id){msg.className='text-[12px] min-h-[16px] text-red-400';msg.textContent=t;if(id)$(id).focus()}
+form.addEventListener('submit',async function(e){
+ e.preventDefault();
+ var company=$('pfCompany').value.trim(),contact=$('pfContact').value.trim(),country=$('pfCountry').value,date=$('pfDate').value,time=$('pfTime').value,service=$('pfService').value;
+ var mail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact),phone=/^\+?[\d\s\-()]{7,20}$/.test(contact);
+ if(!company)return err('Please enter your company name.','pfCompany');
+ if(!mail&&!phone)return err('Enter a valid email or WhatsApp number (with country code).','pfContact');
+ if(!country)return err('Please select your country.','pfCountry');
+ if(!date||date<today())return err('Please choose a date from today onward.','pfDate');
+ if(!time)return err('Please choose a time.','pfTime');
+ if(!service)return err('Please select a service type.','pfService');
+ if($('pfBot').checked)return;
+ var key=window.SITE&&window.SITE.formKey;
+ if(!key)return err('The form is not connected yet. Please contact us directly.');
+ var btn=$('pfSend');btn.disabled=true;msg.className='text-[12px] min-h-[16px] text-neutral-400';msg.textContent='Sending...';
+ try{
+  var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:key,subject:'New project request: '+company,from_name:(window.SITE&&window.SITE.brand)||'Website',company:company,contact:contact,country:country,preferred_date:date,preferred_time:time,timezone:tz,service:service})});
+  var j=await r.json();
+  if(j&&j.success){form.reset();form.classList.add('hidden');$('pfDone').classList.remove('hidden')}
+  else err('Could not send. Please try again.');
+ }catch(x){err('Network error. Please try again.')}
+ btn.disabled=false;
+});
 })();
 </script>
 <script>
