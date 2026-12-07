@@ -24,13 +24,14 @@
  <div class="flex items-center justify-between mb-4"><p class="text-[13px] text-neutral-400">Connected: <span id="who"></span></p><button id="out" class="text-[12px] text-neutral-400 hover:text-white">Sign out</button></div>
  <div id="fields" class="grid gap-3"></div>
  <div id="proj" class="mt-6"></div>
+ <div id="gal" class="mt-8"></div>
  <button id="save" class="mt-5 bg-[#F26522] hover:bg-[#e05a1a] text-white text-[13px] font-medium rounded-full px-6 py-2.5">Save to GitHub</button>
  <p id="sm" class="text-[12px] text-neutral-400 mt-3 min-h-[16px]"></p>
 </section>
 </div>
 <script>
 (function(){
-var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',services:'Brand identity, Website design, Web app development, UI/UX design, Digital marketing, Other',formKey:'743e2910-242f-4a83-ae2d-1636dcfbe030',projects:[
+var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',services:'Brand identity, Website design, Web app development, UI/UX design, Digital marketing, Other',formKey:'743e2910-242f-4a83-ae2d-1636dcfbe030',slides:[],projects:[
 {t:'Narrativ',d:'Winner of Site of the Month 2026 - an interactive 3D showcase driving record engagement',img:''},
 {t:'Luminar',d:'Transforming a dated platform into a conversion-focused brand experience',img:''},
 {t:'Vertex',d:'A fintech dashboard redesign that cut customer onboarding time in half',img:''},
@@ -50,7 +51,7 @@ function gh(path,opt){opt=opt||{};var put=opt.method==='PUT';
  var url='https://api.github.com/repos/'+S.owner+'/'+S.repo+'/contents/'+path+(put?'':'?ref='+encodeURIComponent(S.branch));
  return fetch(url,{method:opt.method||'GET',headers:{Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:opt.body})}
 function build(){FIELDS.forEach(function(f){var w=mk('label','block text-[12px] text-neutral-400',f[1]);var i=document.createElement(f[2]?'textarea':'input');if(f[2])i.rows=2;i.id='f_'+f[0];i.className=IC;w.appendChild(i);$('fields').appendChild(w)})}
-function fill(){FIELDS.forEach(function(f){$('f_'+f[0]).value=C[f[0]]});P=JSON.parse(JSON.stringify(C.projects||[]));editor()}
+function fill(){FIELDS.forEach(function(f){$('f_'+f[0]).value=C[f[0]]});P=JSON.parse(JSON.stringify(C.projects||[]));editor();G=JSON.parse(JSON.stringify(C.slides||[]));gallery()}
 async function upload(file,p,inp){
  if(file.size>4*1024*1024){$('sm').textContent='Image too large (max 4 MB).';return}
  $('sm').textContent='Uploading image...';
@@ -72,7 +73,40 @@ function editor(){
   row.appendChild(up);row.appendChild(rm);
   w.appendChild(t);w.appendChild(d);w.appendChild(m);w.appendChild(f);w.appendChild(row);box.appendChild(w)});
  var ad=mk('button','border border-white/20 text-[13px] rounded-full px-4 py-2','+ Add project');ad.onclick=function(){P.push({t:'New project',d:'Short description',img:''});editor()};box.appendChild(ad)}
-function vals(){var o={};FIELDS.forEach(function(f){o[f[0]]=$('f_'+f[0]).value.trim()||DEF[f[0]]});o.projects=P.filter(function(p){return (p.t||'').trim()}).map(function(p){return {t:p.t.trim(),d:(p.d||'').trim(),img:(p.img||'').trim()}});return o}
+var G=[];
+function shrink(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.85).split(',')[1])};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('bad image'))};im.src=u})}
+function gallery(){
+ var box=$('gal');box.textContent='';
+ box.appendChild(mk('h2','text-[15px] font-semibold mb-1','Image slider'));
+ box.appendChild(mk('p','text-[12px] text-neutral-400 mb-3','Shown under the About section. Add as many photos as you like. Leave empty to hide the slider.'));
+ G.forEach(function(s,i){
+  var w=mk('div','border border-white/10 rounded-xl p-3 mb-3 flex gap-3 bg-neutral-900');
+  var th=mk('img','w-20 h-16 object-cover rounded-lg bg-neutral-800 shrink-0');th.src=s.prev||s.img;th.alt='';th.onerror=function(){th.style.opacity='0.3'};
+  var col=mk('div','grid gap-2 flex-1 min-w-0');
+  var cap=mk('input',IC.replace('mt-1 ',''));cap.value=s.cap||'';cap.placeholder='Caption (optional)';cap.oninput=function(){s.cap=cap.value};
+  var row=mk('div','flex gap-4 items-center');
+  var up=mk('button','text-[12px] text-neutral-300','Move up');up.onclick=function(){if(i>0){G.splice(i-1,0,G.splice(i,1)[0]);gallery()}};
+  var dn=mk('button','text-[12px] text-neutral-300','Move down');dn.onclick=function(){if(i<G.length-1){G.splice(i+1,0,G.splice(i,1)[0]);gallery()}};
+  var rm=mk('button','text-[12px] text-red-400','Remove');rm.onclick=function(){G.splice(i,1);gallery()};
+  row.appendChild(up);row.appendChild(dn);row.appendChild(rm);col.appendChild(cap);col.appendChild(row);w.appendChild(th);w.appendChild(col);box.appendChild(w)});
+ var lab=mk('label','inline-block border border-white/20 text-[13px] rounded-full px-4 py-2 cursor-pointer','+ Add photos');
+ var f=mk('input','hidden');f.type='file';f.accept='image/*';f.multiple=true;
+ f.onchange=async function(){
+  var fs=Array.prototype.slice.call(f.files),n=0;
+  for(var k=0;k<fs.length;k++){
+   $('sm').textContent='Uploading photo '+(k+1)+' of '+fs.length+'...';
+   try{
+    var b64=await shrink(fs[k]);
+    var name='images/'+Date.now()+'-'+k+'-'+fs[k].name.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-')+'.jpg';
+    var r=await gh(name,{method:'PUT',body:JSON.stringify({message:'Upload '+name,content:b64,branch:S.branch})});
+    if(r.ok){G.push({img:name,cap:'',prev:'data:image/jpeg;base64,'+b64});n++}
+   }catch(e){}
+  }
+  gallery();$('sm').textContent=n+' of '+fs.length+' photo(s) uploaded. Click Save to GitHub to publish.';
+ };
+ lab.appendChild(f);box.appendChild(lab);
+}
+function vals(){var o={};FIELDS.forEach(function(f){o[f[0]]=$('f_'+f[0]).value.trim()||DEF[f[0]]});o.projects=P.filter(function(p){return (p.t||'').trim()}).map(function(p){return {t:p.t.trim(),d:(p.d||'').trim(),img:(p.img||'').trim()}});o.slides=G.filter(function(s){return (s.img||'').trim()}).map(function(s){return {img:s.img.trim(),cap:(s.cap||'').trim()}});return o}
 async function connect(){
  S={owner:$('o').value.trim(),repo:$('r').value.trim(),branch:$('b').value.trim()||'main',token:$('t').value.trim()};
  if(!S.owner||!S.repo||!S.token){$('lm').textContent='Fill in all fields.';return}

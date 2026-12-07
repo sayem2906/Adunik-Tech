@@ -135,6 +135,17 @@ body{background:var(--bg);color:#f4f4f5;font-family:system-ui,-apple-system,"Seg
   </div>
 </section>
 
+<style>#gTrack::-webkit-scrollbar{display:none}</style>
+<section id="gallery" class="hidden bg-[#0f0f11] pb-12 sm:pb-16 lg:pb-24 overflow-hidden" aria-label="Photo gallery">
+  <div class="max-w-[1440px] mx-auto">
+    <div id="gNav" class="px-5 sm:px-8 lg:px-12 flex justify-end gap-2 mb-4">
+      <button id="gPrev" type="button" aria-label="Previous photo" class="w-10 h-10 rounded-full border border-white/20 hover:bg-white/10 transition-colors grid place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <button id="gNext" type="button" aria-label="Next photo" class="w-10 h-10 rounded-full border border-white/20 hover:bg-white/10 transition-colors grid place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <div id="gTrack" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8 lg:scroll-pl-12 px-5 sm:px-8 lg:px-12" style="scrollbar-width:none;-ms-overflow-style:none"></div>
+  </div>
+</section>
+
 <!-- CASE STUDIES -->
 <section id="work" class="bg-[#0a0a0b] pt-16 sm:pt-20 lg:pt-28 pb-16 sm:pb-20 lg:pb-28">
   <div class="max-w-[1440px] mx-auto">
@@ -151,7 +162,7 @@ body{background:var(--bg);color:#f4f4f5;font-family:system-ui,-apple-system,"Seg
 
 <script>
 (function(){
-var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',services:'Brand identity, Website design, Web app development, UI/UX design, Digital marketing, Other',formKey:'743e2910-242f-4a83-ae2d-1636dcfbe030',projects:[
+var DEF={brand:'Adhunik Tech',avail:'Taking on projects for Q1 2027',headline:'We craft digital experiences / for brands ready to dominate / their category online.',about:'Strategy-led creatives, delivering / results in digital and beyond.',para:'Through research, creative thinking / and iteration we help growing brands / realize their digital full potential.',services:'Brand identity, Website design, Web app development, UI/UX design, Digital marketing, Other',formKey:'743e2910-242f-4a83-ae2d-1636dcfbe030',slides:[],projects:[
 {t:'Narrativ',d:'Winner of Site of the Month 2026 - an interactive 3D showcase driving record engagement',img:''},
 {t:'Luminar',d:'Transforming a dated platform into a conversion-focused brand experience',img:''},
 {t:'Vertex',d:'A fintech dashboard redesign that cut customer onboarding time in half',img:''},
@@ -178,7 +189,29 @@ function render(){
  lines(document.getElementById('h1'),C.headline,true);lines(document.getElementById('h2a'),C.about,true);lines(document.getElementById('pd'),C.para,false);
  document.getElementById('pm').textContent=String(C.para).split('/').map(function(t){return t.trim()}).join(' ');
  grid.textContent='';(C.projects||[]).forEach(function(p,i){grid.appendChild(card(p,i))});
+ renderSlides();
 }
+var gSec=document.getElementById('gallery'),gTrack=document.getElementById('gTrack'),gTimer=null,gMany=false;
+function gStop(){if(gTimer){clearInterval(gTimer);gTimer=null}}
+function gStep(dir){var w=gTrack.firstElementChild?gTrack.firstElementChild.getBoundingClientRect().width+16:300,max=gTrack.scrollWidth-gTrack.clientWidth;
+ if(dir>0&&gTrack.scrollLeft>=max-4)gTrack.scrollTo({left:0,behavior:'smooth'});
+ else if(dir<0&&gTrack.scrollLeft<=4)gTrack.scrollTo({left:max,behavior:'smooth'});
+ else gTrack.scrollBy({left:dir*w,behavior:'smooth'})}
+function gStart(){gStop();if(!gMany||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;gTimer=setInterval(function(){gStep(1)},4000)}
+function renderSlides(){
+ var S=(C.slides||[]).filter(function(s){return /^(https:\/\/|images\/)/.test(s.img||'')});
+ gTrack.textContent='';
+ if(!S.length){gSec.classList.add('hidden');gMany=false;gStop();return}
+ gSec.classList.remove('hidden');
+ S.forEach(function(s){var f=mk('figure','snap-start shrink-0 w-[85%] sm:w-[60%] lg:w-[42%] relative aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden bg-neutral-900');
+  var im=mk('img','w-full h-full object-cover');im.src=s.img;im.alt=s.cap||C.brand;im.loading='lazy';im.draggable=false;f.appendChild(im);
+  if(s.cap)f.appendChild(mk('figcaption','absolute inset-x-0 bottom-0 p-4 text-[13px] text-white bg-gradient-to-t from-black/70 to-transparent',s.cap));
+  gTrack.appendChild(f)});
+ gMany=S.length>1;document.getElementById('gNav').classList.toggle('hidden',!gMany);gStart();
+}
+document.getElementById('gPrev').onclick=function(){gStop();gStep(-1)};
+document.getElementById('gNext').onclick=function(){gStop();gStep(1)};
+gTrack.addEventListener('mouseenter',gStop);gTrack.addEventListener('mouseleave',gStart);gTrack.addEventListener('touchstart',gStop,{passive:true});
 render();
 fetch('content.json?t='+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){if(d){C=Object.assign(C,d);if(!Array.isArray(C.projects))C.projects=DEF.projects;render()}}).catch(function(){});
 })();
